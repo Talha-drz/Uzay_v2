@@ -2,1294 +2,267 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Uzay Savaşı Oyunu</title>
+    <title>Doğum Günün Kutlu Olsun</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            touch-action: manipulation;
         }
         
         body {
-            background: linear-gradient(135deg, #0c0c2e, #1a1a40);
-            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
             min-height: 100vh;
-            overflow-x: hidden;
+            margin: 0;
             display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
+            align-items: center;
+            transition: background-color 1s ease;
+            padding: 20px;
         }
         
-        .container {
-            width: 100%;
-            max-width: 1100px;
-            text-align: center;
-            padding: 10px;
+        .box {
+            padding: 50px 40px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.92);
+            max-width: 550px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.5s ease;
+        }
+        
+        .box:hover {
+            transform: translateY(-5px);
         }
         
         h1 {
-            font-size: 2.8rem;
-            margin-bottom: 10px;
-            background: linear-gradient(to right, #00d4ff, #0088ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
-            letter-spacing: 1.5px;
+            font-size: 34px;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.3;
+            transition: color 0.5s ease;
         }
         
         .subtitle {
-            font-size: 1.2rem;
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        .emoji {
+            font-size: 48px;
             margin-bottom: 20px;
-            color: #aaa;
-            padding: 0 10px;
+            display: block;
         }
         
-        .game-container {
-            position: relative;
-            width: 100%;
-            height: 100vh;
-            min-height:400px;
-            max-height: 600px;
-            background-color: rgba(0, 0, 30, 0.7);
-            border-radius: 30px;
-            overflow: hidden;
-            box-shadow: 0 0 30px rgba(0, 100, 255, 0.3);
-            border: 2px solid rgba(0, 150, 255, 0.2);
-        }
-        
-        #gameCanvas {
-            width: 100%;
-            height: 100%;
-        }
-        
-        .controls {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin-top: 25px;
-            flex-wrap: wrap;
-        }
-        
-        .control-group {
-            background: rgba(0, 20, 50, 0.7);
-            padding: 15px 25px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 150, 255, 0.3);
-        }
-        
-        .control-group h3 {
-            color: #00d4ff;
-            margin-bottom: 10px;
-            font-size: 1.2rem;
-        }
-        
-        .key {
-            display: inline-block;
-            background: rgba(0, 40, 80, 0.9);
-            padding: 8px 15px;
-            margin: 0 5px;
-            border-radius: 6px;
-            border: 1px solid rgba(0, 150, 255, 0.5);
-            font-weight: bold;
-            box-shadow: 0 0 10px rgba(0, 150, 255, 0.3);
-        }
-        
-        /* Can panelleri */
-        .health-container {
+        .theme-info {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            background: rgba(0, 20, 50, 0.8);
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 1rem;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .name {
+            color: #d63384;
             font-weight: bold;
-            border: 1px solid rgba(0, 150, 255, 0.3);
-            z-index: 10;
-            width: 180px;
-        }
-        
-        .health-bar-container {
-            width: 100%;
-            height: 15px;
-            background: rgba(0, 40, 80, 0.8);
-            border-radius: 10px;
-            margin-top: 8px;
-            overflow: hidden;
-            border: 1px solid rgba(0, 150, 255, 0.3);
-        }
-        
-        .health-bar {
-            height: 100%;
-            background: linear-gradient(to right, #ff3333, #ff9900, #33cc33);
-            border-radius: 10px;
-            width: 100%;
-            transition: width 0.5s ease;
-        }
-        
-        .score-container {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(0, 20, 50, 0.8);
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: bold;
-            border: 1px solid rgba(0, 150, 255, 0.3);
-            z-index: 10;
-            width: 180px;
-        }
-        
-        .star-count {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-top: 8px;
-            color: gold;
-            font-size: 1.2rem;
-            margin-right: 5px;
-            text-shadow: 0 0 10px gold;
-        }
-        
-        .star-icon {
-            color: gold;
-            font-size: 1.2rem;
-            margin-right: 5px;
-            text-shadow: 0 0 10px gold;
         }
         
         .instructions {
-            background: rgba(0, 20, 50, 0.7);
+            margin-top: 40px;
             padding: 15px;
+            background: rgba(0, 0, 0, 0.03);
             border-radius: 10px;
-            margin-top: 20px;
-            max-width: 900px;
-            border: 1px solid rgba(0, 150, 255, 0.3);
-        }
-        
-        .instructions p {
-            margin: 5px 0;
-            color: #ccc;
-            line-height: 1.5;
-        }
-        
-        .game-over {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            display: none;
-        }
-        
-        .game-over h2 {
-            font-size: 3.5rem;
-            color: #ff3333;
-            margin-bottom: 20px;
-            text-shadow: 0 0 15px rgba(255, 0, 0, 0.7);
-        }
-        
-        .game-over p {
-            font-size: 1.5rem;
-            margin-bottom: 30px;
-        }
-        
-        .restart-btn {
-            background: linear-gradient(to right, #ff3366, #ff0033);
-            border: none;
-            color: white;
-            padding: 15px 40px;
-            font-size: 1.3rem;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-        
-        .restart-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(255, 0, 51, 0.7);
-        }
-        
-        .stars {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-        
-        .star {
-            position: absolute;
-            background-color: white;
-            border-radius: 50%;
-            animation: twinkle 3s infinite;
-        }
-        
-        /* Başarı yıldızları (sol üstte belirecek) */
-        .achievement-star {
-            position: absolute;
-            top: 20px;
-            left: 200px;
-            color: gold;
-            font-size: 1.5rem;
-            text-shadow: 0 0 15px gold;
-            z-index: 10;
-            opacity: 0;
-            transition: opacity 0.5s, transform 0.5s;
-        }
-        
-        .enemy-info {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-            background: rgba(0, 20, 50, 0.8);
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 150, 255, 0.3);
-            z-index: 10;
-            width: 250px;
+            font-size: 14px;
+            color: #666;
             text-align: left;
         }
         
-        .enemy-health {
-            display: flex;
-            align-items: center;
-            margin-top: 8px;
+        .instructions h3 {
+            margin-bottom: 8px;
+            color: #444;
+            text-align: center;
         }
         
-        .enemy-health-bar {
-            flex-grow: 1;
-            height: 12px;
-            background: rgba(255, 0, 0, 0.3);
-            border-radius: 7px;
-            overflow: hidden;
-            margin-left: 10px;
+        .instructions ul {
+            padding-left: 20px;
         }
         
-        .enemy-health-fill {
-            height: 100%;
-            background: linear-gradient(to right, #ff3333, #ff9900);
-            width: 100%;
-            transition: width 0.3s;
+        .instructions li {
+            margin-bottom: 5px;
         }
         
-        /* Mobil Kontrol Butonları */
-        .mobile-controls {
-            display: none;
-            position: fixed;
-            bottom: 20px;
-            left: 0;
-            right: 0;
-            z-index: 50;
-            justify-content: space-between;
-            padding: 0 20px;
-            pointer-events: none;
+        .code {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 2px 5px;
+            border-radius: 3px;
         }
         
-        .mobile-controls button {
-            pointer-events: auto;
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            background: rgba(0, 40, 80, 0.9);
-            border: 2px solid rgba(0, 150, 255, 0.5);
-            color: white;
-            font-size: 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 20px rgba(0, 150, 255, 0.5);
-            cursor: pointer;
-            transition: all 0.2s;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
+        .footer {
+            margin-top: 25px;
+            font-size: 14px;
+            color: #888;
         }
         
-        .mobile-controls button:active {
-            transform: scale(0.9);
-            background: rgba(0, 80, 160, 0.9);
-        }
-        
-        .direction-controls {
-            display: flex;
-            gap: 30px;
-        }
-        
-        .action-controls {
-            display: flex;
-            gap: 30px;
-        }
-        
-        .fire-btn {
-            background: linear-gradient(to bottom, #ff3333, #cc0000) !important;
-            border-color: #ff6666 !important;
-        }
-        
-        .health-btn {
-            background: linear-gradient(to bottom, #33cc33, #009900) !important;
-            border-color: #66ff66 !important;
-        }
-        
-        /* Mobil için stil ayarları */
-        @media (max-width: 768px) {
+        @media (max-width: 600px) {
+            .box {
+                padding: 40px 25px;
+            }
+            
             h1 {
-                font-size: 2rem;
-                margin-top: 10px;
+                font-size: 28px;
             }
             
-            .subtitle {
-                font-size: 1rem;
-                margin-bottom: 15px;
+            .emoji {
+                font-size: 40px;
             }
-            
-            .game-container {
-                height: 50vh;
-                min-height: 350px;
-                max-height: 450px;
-            }
-            
-            .controls {
-                display: none;
-            }
-            
-            .mobile-controls {
-                display: flex;
-            }
-            
-            .health-container, .score-container {
-                width: 150px;
-                padding: 8px;
-                font-size: 0.9rem;
-            }
-            
-            .enemy-info {
-                width: 200px;
-                padding: 8px;
-                bottom: 5px;
-                left: 5px;
-            }
-            
-            .instructions {
-                margin-top: 15px;
-                padding: 10px;
-                font-size: 0.9rem;
-            }
-            
-            .instructions p {
-                font-size: 0.9rem;
-            }
-            
-            .game-over h2 {
-                font-size: 2.5rem;
-            }
-            
-            .game-over p {
-                font-size: 1.2rem;
-            }
-            
-            .achievement-star {
-                left: 170px;
-                top: 15px;
-                font-size: 1.2rem;
-            }
-            
-            .key {
-                padding: 6px 12px;
-                font-size: 0.9rem;
-            }
-            
-            .control-group {
-                padding: 10px 15px;
-            }
-            
-            .control-group h3 {
-                font-size: 1rem;
-            }
-        }
-        
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 1.6rem;
-            }
-            
-            .game-container {
-                height: 800vh;
-                min-height: 300px;
-                max-height: 400px;
-            }
-            
-            .mobile-controls button {
-                width: 110px;
-                height: 60px;
-                font-size: 1.3rem;
-            }
-            
-            .health-container, .score-container {
-                width: 130px;
-                font-size: 0.8rem;
-            }
-            
-            .enemy-info {
-                width: 180px;
-                font-size: 0.8rem;
-            }
-            
-            .achievement-star {
-                left: 145px;
-                font-size: 1rem;
-            }
-        }
-        
-        /* Çok küçük ekranlar için */
-        @media (max-height: 600px) and (max-width: 768px) {
-            .game-container {
-                height: 40vh;
-                min-height: 250px;
-            }
-            
-            .mobile-controls button {
-                width: 55px;
-                height: 55px;
-                font-size: 1.2rem;
-            }
-        }
-        
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 1; }
-        }
-        
-        @keyframes starPop {
-            0% { transform: scale(0); opacity: 0; }
-            50% { transform: scale(1.5); opacity: 1; }
-            100% { transform: scale(1); opacity: 0.8; }
         }
     </style>
 </head>
 <body>
-    <div class="stars" id="stars"></div>
+
+<div class="box">
+    <div class="theme-info" id="themeInfo">Tema: Standart</div>
+    <div class="emoji" id="emoji">🎂</div>
+    <h1 id="mesaj">İyi ki doğdun!</h1>
+    <p class="subtitle" id="subtitle">Senin için özel bir gün!</p>
     
-    <div class="container">
-        <h1>UZAY SAVAŞI</h1>
-        <p class="subtitle"  id="subtitle"></p>
-        
-        <div class="game-container">
-            <!-- Can paneli (sol üst) -->
-            <div class="health-container">
-                <div>CAN: <span id="healthValue">100</span>%</div>
-                <div class="health-bar-container">
-                    <div class="health-bar" id="healthBar"></div>
-                </div>
-            </div>
-            
-            <!-- Skor paneli (sağ üst) -->
-            <div class="score-container">
-                <div>SKOR: <span id="score">0</span></div>
-                <div class="star-count">
-                    <span class="star-icon"></span>
-                    
-                    <span id="starCount"></span>
-                </div>
-            </div>
-            
-            <!-- Düşman bilgisi (sol alt) -->
-            <div class="enemy-info">
-                <div>AKTİF DÜŞMAN: <span id="activeEnemy">0</span>/5</div>
-                <div class="enemy-health">
-                    <span>CAN:</span>
-                    <div class="enemy-health-bar">
-                        <div class="enemy-health-fill" id="enemyHealthBar"></div>
-                    </div>
-                    <span id="enemyHealthValue" style="margin-left: 10px;">100%</span>
-                </div>
-            </div>
-            
-            <!-- Başarı yıldızı (sol üst) -->
-            <div class="achievement-star" id="achievementStar">★</div>
-            
-            <canvas id="gameCanvas"></canvas>
-            
-            <div class="game-over" id="gameOverScreen">
-                <h2>OYUN BİTTİ</h2>
-                <p>Skorunuz: <span id="finalScore">0</span></p>
-                <p>Topladığınız Yıldız: <span id="finalStars">0</span></p>
-                <button class="restart-btn" id="restartBtn">TEKRAR OYNA</button>
-            </div>
-        </div>
-        
-        <!-- Mobil Kontrol Butonları -->
-        <div class="mobile-controls">
-            <div class="direction-controls">
-                <button id="leftBtn" aria-label="Sol">←Sağa sağa</button>
-                <button id="rightBtn" aria-label="Sağ">Sola sola→</button>
-            </div>
-            <div class="action-controls">
-                <button id="fireBtn" class="fire-btn" aria-label="Ateş Et">al sana 🔥 bombe</button>
-                
-          </div>
-        </div>
-        
-        <div class="controls">
-            <div class="control-group">
-                <h3>HAREKET KONTROLLERİ</h3>
-                <div>
-                    <span class="key">←</span> SOL
-                    <span class="key">→</span> SAĞ
-                </div>
-            </div>
-            
-            <div class="control-group">
-                <h3>ATEŞ ETME</h3>
-                <div>
-                    <span class="key">SPACE</span> Ateş Et
-                </div>
-            </div>
-            
-            <div class="control-group">
-                <h3>ÖZELLİKLER</h3>
-                <div>
-                    <span class="key">H</span> Can Artır (%50)
-                </div>
-            </div>
-        </div>
-        
-        
+    <div class="instructions">
+        <h3>Kişiselleştirme Kılavuzu</h3>
+        <p>URL'nin sonuna aşağıdakilerden birini ekleyerek farklı temalar deneyebilirsin:</p>
+        <ul>
+            <li><span class="code">?m=komik</span> - Komik tema</li>
+            <li><span class="code">?m=romantik</span> - Romantik tema</li>
+            <li><span class="code">?m=duygusal</span> - Duygusal tema</li>
+            <li><span class="code">?m=karisik</span> - Karışık tema</li>
+            <li><span class="code">?m=surpriz</span> - Sürpriz tema</li>
+            <li><span class="code">?m=spor</span> - Spor teması</li>
+            <li><span class="code">?m=gece</span> - Gece partisi teması</li>
+        </ul>
     </div>
+    
+    <div class="footer">
+        Bugün sadece senin için! 🎉
+    </div>
+</div>
 
-    <script>
-        // Oyun değişkenleri
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const scoreElement = document.getElementById('score');
-        const healthValueElement = document.getElementById('healthValue');
-        const healthBarElement = document.getElementById('healthBar');
-        const starCountElement = document.getElementById('starCount');
+<script>
+    // Tema ayarları
+    const ayarlar = {
+        komik: {
+            text: "😂 Yaşlandın ama sorun yok, hâlâ efsanesin!",
+            subtitle: "Bir yaş daha akıllandın mı? Cevap verme, düşün! 😄",
+            bg: "linear-gradient(135deg, #ffe066, #ffd43b)",
+            emoji: "🤣🎉",
+            themeName: "Komik"
+        },
+        romantik: {
+            text: "❤️ Doğduğun gün, kalbime bir bayram geldi.",
+            subtitle: "Senin varlığın hayatıma anlam kattı...",
+            bg: "linear-gradient(135deg, #ffb3c6, #ff758f)",
+            emoji: "💖🎂",
+            themeName: "Romantik"
+        },
+        duygusal: {
+            text: "✨ Hayatıma kattığın her şey için teşekkür ederim. İyi ki doğdun.",
+            subtitle: "Seninle geçen her an değerli...",
+            bg: "linear-gradient(135deg, #cdb4db, #a663cc)",
+            emoji: "🥹🌟",
+            themeName: "Duygusal"
+        },
+        karisik: {
+            text: "🥳❤️😂 Bugün gül, hisset ve tadını çıkar!",
+            subtitle: "Doğum günün kutlu olsun, her duyguya yer var!",
+            bg: "linear-gradient(135deg, #bde0fe, #90e0ef)",
+            emoji: "🎊🎈",
+            themeName: "Karışık"
+        },
+        surpriz: {
+            text: "🎁🎉 SÜRPRİZ! İyi ki doğdun!",
+            subtitle: "Bugün her şey senin için!",
+            bg: "linear-gradient(135deg, #ff9e6d, #ff7b54)",
+            emoji: "🎁✨",
+            themeName: "Sürpriz"
+        },
+        spor: {
+            text: "⚽🏆 Doğum günün kutlu olsun, şampiyon!",
+            subtitle: "Hayat maçında her zaman galip gel!",
+            bg: "linear-gradient(135deg, #52b788, #40916c)",
+            emoji: "🏅🔥",
+            themeName: "Spor"
+        },
+        gece: {
+            text: "🌙🎶 Gece partisi başlıyor! İyi ki doğdun!",
+            subtitle: "Işıklar sönsün, parti başlasın!",
+            bg: "linear-gradient(135deg, #3a0ca3, #4361ee)",
+            emoji: "🎆🎇",
+            themeName: "Gece Partisi"
+        }
+    };
 
-    const mtn = document.getElementById('subtitle');
-const cmlll = [
-    "Mükemmel atış! Harika gidiyorsun!",
-    "Tam isabet! Gökyüzü senin!",
-    "Efsanesin! Bir uçak daha düştü!",
-    "Muhteşem! Durmak yok, devam!",
-    "Ustalık bu! Daha da güçleniyorsun!",
-    "Hazır ol!",
-    "Devam!",
-    "Isınıyoruz 😄",
-    "Daha bitmedi!",
-    "Hızlanıyor!"
-];
-    // Sağa hareket yazıları
-const sagaListesi = [
-    "Kaç kaaaç 👉",
-    "Sağa kır!",
-    "Sağdan ver!",
-    "Sağa uç 🚀",
-    "Çek sağa!",
-    "Sağ itki 🚀",
-    "Sağ motor!",
-    "SAĞ!"
-];
+    // URL parametrelerini al
+    const params = new URLSearchParams(window.location.search);
+    const mod = params.get("m");
+    const isim = params.get("isim") || "Sevgili";
 
-// Sola hareket yazıları
-const solaListesi = [
-    "Hop sola 👈",
-    "Sola bas!",
-    "Sol ver!",
-    "Sola sıvış 😄",
-    "Çek sola!",
-    "Sol itki 🚀",
-    "Sol motor!",
-    "SOL!"
-];
-    // Genel aksiyon yazıları (bomba + evrensel)
-const bombeListesi = [
-    "Al sana bombe 💣",
-    "BOMBAAA! 💥",
-    "Tak bombayı 🔥",
-    "Hediye geldi 💣",
-    "Patla bakalım 💥",
-    "Bomba yolla 🚀",
-    "Al bunu!",
-    "Buyur 😄",
-    "Yakala!",
-    "Geldi!",
-    "Hop!",
-    "Çak!",
-    "Tam isabet!",
-    "Sürpriz!"
-];
-        const activeEnemyElement = document.getElementById('activeEnemy');
-        const enemyHealthBarElement = document.getElementById('enemyHealthBar');
-        const enemyHealthValueElement = document.getElementById('enemyHealthValue');
-        const achievementStarElement = document.getElementById('achievementStar');
-        const finalScoreElement = document.getElementById('finalScore');
-        const finalStarsElement = document.getElementById('finalStars');
-        const gameOverScreen = document.getElementById('gameOverScreen');
-        const restartBtn = document.getElementById('restartBtn');
-        const starsContainer = document.getElementById('stars');
-        var sayı = 0;
-        // Mobil kontrol butonları
-        const leftBtn = document.getElementById('leftBtn');
-        const rightBtn = document.getElementById('rightBtn');
-        const fireBtn = document.getElementById('fireBtn');
-       /// const healthBtn = document.getElementById('healthBtn');
-        
-        // Mobil dokunma kontrolleri için değişkenler
-        let leftPressed = false;
-        let rightPressed = false;
-        
-        // Canvas boyutunu ayarla
-        canvas.width = canvas.parentElement.clientWidth;
-        canvas.height = canvas.parentElement.clientHeight;
-        
-        // Yıldızları oluştur (arkaplan için)
-        for (let i = 0; i < 150; i++) {
-            const star = document.createElement('div');
-            star.classList.add('star');
-            star.style.width = Math.random() * 3 + 'px';
-            star.style.height = star.style.width;
-            star.style.left = Math.random() * 100 + '%';
-            star.style.top = Math.random() * 100 + '%';
-            star.style.animationDelay = Math.random() * 3 + 's';
-            starsContainer.appendChild(star);
-        }
-        
-        // Oyun durumu
-        let game = {
-            score: 0,
-            stars: 0,
-            health: 100,
-            maxHealth: 100,
-            isRunning: true,
-            player: {
-                x: canvas.width / 2 - 25,
-                y: canvas.height - (canvas.height / 4),
-                width: 50,
-                height: 60,
-                speed: 7,
-                color: '#00aaff'
-            },
-            enemy: {
-                x: canvas.width / 2 - 25,
-                y: 40,
-                width: 50,
-                height: 60,
-                speed: 1,
-                color: '#ff5555',
-                lastShotTime: 0,
-                shotDelay: 800,
-                health: 100,
-                maxHealth: 100,
-                active: true,
-                id: 1
-            },
-            bullets: [],
-            enemyBullets: [],
-            keys: {},
-            enemiesDefeated: 0,
-            totalEnemies: 5,
-            lastFireTime: 0,
-            fireDelay: 300
-        };
-        
-        // Can barını güncelle
-        function updateHealthBar() {
-            const healthPercent = (game.health / game.maxHealth) * 100;
-            healthBarElement.style.width = healthPercent + '%';
-            healthValueElement.textContent = Math.round(healthPercent);
-            
-            // Can barı rengini cana göre ayarla
-            if (healthPercent > 70) {
-                healthBarElement.style.background = 'linear-gradient(to right, #33cc33, #99ff66)';
-            } else if (healthPercent > 30) {
-                healthBarElement.style.background = 'linear-gradient(to right, #ff9900, #ffcc00)';
-            } else {
-                healthBarElement.style.background = 'linear-gradient(to right, #ff3333, #ff6666)';
-            }
-        }
-        
-        // Düşman can barını güncelle
-        function updateEnemyHealthBar() {
-            const healthPercent = (game.enemy.health / game.enemy.maxHealth) * 100;
-            enemyHealthBarElement.style.width = healthPercent + '%';
-            enemyHealthValueElement.textContent = Math.round(healthPercent) + '%';
-            activeEnemyElement.textContent = game.enemy.id;
-        }
-        
-        // Yıldız gösterimi
-        function showAchievementStar() {
-            achievementStarElement.style.opacity = '1';
-            achievementStarElement.style.transform = 'scale(1.5)';
-            achievementStarElement.style.animation = 'starPop 0.8s';
-            
-            setTimeout(() => {
-                achievementStarElement.style.opacity = '0';
-                achievementStarElement.style.transform = 'scale(1)';
-            }, 1500);
-        }
-        
-        // Oyun nesnelerini çiz
-        function drawPlayer() {
-            // Jet gövdesi
-            ctx.fillStyle = game.player.color;
-            ctx.fillRect(game.player.x, game.player.y, game.player.width, game.player.height);
-            
-            // Jet detayları
-            ctx.fillStyle = '#0066aa';
-            ctx.fillRect(game.player.x + 5, game.player.y + 5, game.player.width - 10, game.player.height - 10);
-            
-            // Jet motoru
-            ctx.fillStyle = '#ff9900';
-            ctx.fillRect(game.player.x + 15, game.player.y + game.player.height - 10, 20, 15);
-            
-            // Jet kanatları
-            ctx.fillStyle = game.player.color;
-            ctx.fillRect(game.player.x - 10, game.player.y + 20, 10, 15);
-            ctx.fillRect(game.player.x + game.player.width, game.player.y + 20, 10, 15);
-            
-            if (game.health < 30) {
-                ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
-                ctx.fillRect(game.player.x - 5, game.player.y - 5, game.player.width + 10, game.player.height + 10);
-            }
-        }
-        
-        function drawEnemy() {
-            if (!game.enemy.active) return;
-            
-            ctx.fillStyle = game.enemy.color;
-            ctx.fillRect(game.enemy.x, game.enemy.y, game.enemy.width, game.enemy.height);
-            
-            ctx.fillStyle = '#aa2222';
-            ctx.fillRect(game.enemy.x + 5, game.enemy.y + 5, game.enemy.width - 10, game.enemy.height - 10);
-            
-            ctx.fillStyle = '#ff3300';
-            ctx.fillRect(game.enemy.x + 15, game.enemy.y, 20, 10);
-            
-            ctx.fillStyle = game.enemy.color;
-            ctx.fillRect(game.enemy.x - 10, game.enemy.y + 20, 10, 15);
-            ctx.fillRect(game.enemy.x + game.enemy.width, game.enemy.y + 20, 10, 15);
-            
-            if (game.enemy.health < 50) {
-                ctx.fillStyle = 'rgba(255, 255, 0, 0.3)';
-                ctx.fillRect(game.enemy.x - 5, game.enemy.y - 5, game.enemy.width + 10, game.enemy.height + 10);
-            }
-            
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 16px Arial';
-            ctx.textAlign = 'center';
-            ctx.fillText(`D${game.enemy.id}`, game.enemy.x + game.enemy.width/2, game.enemy.y + game.enemy.height/2 + 5);
-        }
-        
-        function drawBullets() {
-            // Oyuncu mermileri
-            game.bullets.forEach(bullet => {
-                ctx.fillStyle = '#ffff00';
-                ctx.beginPath();
-                ctx.arc(bullet.x, bullet.y, bullet.radius, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(bullet.x, bullet.y, bullet.radius / 2, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.strokeStyle = 'rgba(255, 255, 0, 0.5)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(bullet.x, bullet.y + bullet.radius);
-                ctx.lineTo(bullet.x, bullet.y + bullet.radius + 10);
-                ctx.stroke();
-            });
-            
-            // Düşman mermileri
-            game.enemyBullets.forEach(bullet => {
-                ctx.fillStyle = '#ff5555';
-                ctx.beginPath();
-                ctx.arc(bullet.x, bullet.y, bullet.radius, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.fillStyle = '#ffaaaa';
-                ctx.beginPath();
-                ctx.arc(bullet.x, bullet.y, bullet.radius / 2, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(bullet.x, bullet.y - bullet.radius);
-                ctx.lineTo(bullet.x, bullet.y - bullet.radius - 10);
-                ctx.stroke();
-            });
-        }
-        
-        // Yeni düşman oluştur
-        function createNewEnemy() {
+    // İsim değişkenini mesajlara ekle
+    Object.keys(ayarlar).forEach(key => {
+        ayarlar[key].text = ayarlar[key].text.replace("!", ` ${isim}!`);
+    });
 
-    if (game.enemiesDefeated >= game.totalEnemies) {
-        game.enemy.active = false;
-        game.health = Math.min(game.maxHealth, game.health + 50);
-        return;
+    // Tema uygula
+    if (ayarlar[mod]) {
+        // Mesajı güncelle
+        document.getElementById("mesaj").innerText = ayarlar[mod].text;
+        
+        // Alt başlığı güncelle
+        document.getElementById("subtitle").innerText = ayarlar[mod].subtitle;
+        
+        // Arka planı güncelle
+        document.body.style.background = ayarlar[mod].bg;
+        
+        // Emoji'yi güncelle
+        document.getElementById("emoji").innerText = ayarlar[mod].emoji;
+        
+        // Tema bilgisini güncelle
+        document.getElementById("themeInfo").innerText = `Tema: ${ayarlar[mod].themeName}`;
+        
+        // Başlık rengini tema ile uyumlu hale getir
+        if (mod === "gece" || mod === "spor") {
+            document.getElementById("mesaj").style.color = "#fff";
+        }
+    } else if (mod) {
+        // Bilinmeyen bir tema girilmişse
+        document.getElementById("mesaj").innerText = `🎂 İyi ki doğdun ${isim}!`;
+        document.getElementById("subtitle").innerText = "Özel günün kutlu olsun!";
+        document.body.style.backgroundColor = "#f8f9fa";
+        document.getElementById("themeInfo").innerText = `Tema: Özel (${mod})`;
+    } else {
+        // Varsayılan tema
+        document.getElementById("mesaj").innerText = `🎂 İyi ki doğdun ${isim}!`;
+        document.getElementById("themeInfo").innerText = "Tema: Standart";
     }
 
-    // 2. düşmandan itibaren yazı değişsin
-    if (sayı > 0) {
-        const index = (sayı - 1) % cmlll.length;
-        mtn.textContent = cmlll[index];
-    }
+    // Sayfa yüklendiğinde küçük bir animasyon ekle
+    window.addEventListener('load', function() {
+        document.querySelector('.box').style.opacity = '0';
+        document.querySelector('.box').style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            document.querySelector('.box').style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            document.querySelector('.box').style.opacity = '1';
+            document.querySelector('.box').style.transform = 'translateY(0)';
+        }, 300);
+    });
+</script>
 
-    sayı++; // EN SONA YAKIN OLMALI
-
-    game.enemy.id = game.enemiesDefeated + 1;
-    game.enemy.x = Math.random() * (canvas.width - game.enemy.width);
-    game.enemy.y = 40;
-    game.enemy.health = game.enemy.maxHealth;
-    game.enemy.active = true;
-    game.enemy.speed = 3 + Math.random() * 2;
-    game.enemy.shotDelay = 600 + Math.random() * 400;
-
-    updateEnemyHealthBar();
-}
-        
-        // Oyuncu ateş etme
-        function playerShoot() {
-            const currentTime = Date.now();
-            if (currentTime - game.lastFireTime > game.fireDelay) {
-                game.bullets.push({
-                    x: game.player.x + game.player.width / 2,
-                    y: game.player.y,
-                    radius: 5,
-                    speed: 10,
-                    damage: 10
-                });
-                game.lastFireTime = currentTime;
-                
-                // Mobilde ateş butonuna haptic feedback (desteklenirse)
-                if (navigator.vibrate) {
-                    navigator.vibrate(50);
-                }
-            }
-        }
-        
-        // Düşman ateş etme
-        function enemyShoot() {
-            const currentTime = Date.now();
-            if (currentTime - game.enemy.lastShotTime > game.enemy.shotDelay) {
-                game.enemyBullets.push({
-                    x: game.enemy.x + game.enemy.width / 2,
-                    y: game.enemy.y + game.enemy.height,
-                    radius: 5,
-                    speed: 7,
-                    damage: 5
-                });
-                game.enemy.lastShotTime = currentTime;
-            }
-        }
-        
-        // Can artırma
-        function increaseHealth() {
-            if (game.health < game.maxHealth) {
-                game.health = Math.min(game.maxHealth, game.health + 0);
-                updateHealthBar();
-                
-                // Mobilde can butonuna haptic feedback
-                if (navigator.vibrate) {
-                    navigator.vibrate([50, 30, 50]);
-                }
-                return true;
-            }
-            return false;
-        }
-        
-        // Çarpışma kontrolü
-        function checkCollision(rect1, rect2) {
-            return rect1.x < rect2.x + rect2.width &&
-                   rect1.x + rect1.width > rect2.x &&
-                   rect1.y < rect2.y + rect2.height &&
-                   rect1.y + rect1.height > rect2.y;
-        }
-        
-        // Oyun güncelleme
-        function updateGame() {
-            if (!game.isRunning) return;
-            
-            // Mobil kontroller
-            if (leftPressed && game.player.x > 0) {
-                game.player.x -= game.player.speed;
-            }
-            if (rightPressed && game.player.x < canvas.width - game.player.width) {
-                game.player.x += game.player.speed;
-            }
-            
-            // Klavye kontrolleri
-            if (game.keys['ArrowLeft'] && game.player.x > 0) {
-                game.player.x -= game.player.speed;
-            }
-            if (game.keys['ArrowRight'] && game.player.x < canvas.width - game.player.width) {
-                game.player.x += game.player.speed;
-            }
-            
-            // H tuşuna basıldığında can artır
-            if (game.keys['h'] || game.keys['H']) {
-                if (increaseHealth()) {
-                    game.keys['h'] = false;
-                    game.keys['H'] = false;
-                }
-            }
-            
-            // Düşman hareketi
-            if (game.enemy.active) {
-                if (game.enemy.x < game.player.x - 5) {
-                    game.enemy.x += game.enemy.speed;
-                } else if (game.enemy.x > game.player.x + 5) {
-                    game.enemy.x -= game.enemy.speed;
-                }
-                
-                const enemyCenterX = game.enemy.x + game.enemy.width / 2;
-                const playerCenterX = game.player.x + game.player.width / 2;
-                
-                if (Math.abs(enemyCenterX - playerCenterX) < 15) {
-                    enemyShoot();
-                }
-            }
-            
-            // Mermileri güncelle
-            for (let i = game.bullets.length - 1; i >= 0; i--) {
-                game.bullets[i].y -= game.bullets[i].speed;
-                
-                if (game.bullets[i].y < 0) {
-                    game.bullets.splice(i, 1);
-                    continue;
-                }
-                
-                if (game.enemy.active) {
-                    const bulletRect = {
-                        x: game.bullets[i].x - game.bullets[i].radius,
-                        y: game.bullets[i].y - game.bullets[i].radius,
-                        width: game.bullets[i].radius * 2,
-                        height: game.bullets[i].radius * 2
-                    };
-                    
-                    const enemyRect = game.enemy;
-                    
-                    if (checkCollision(bulletRect, enemyRect)) {
-                        game.enemy.health -= game.bullets[i].damage;
-                        updateEnemyHealthBar();
-                        
-                        createHitEffect(game.bullets[i].x, game.bullets[i].y);
-                        
-                        game.bullets.splice(i, 1);
-                        
-                        if (game.enemy.health <= 0) {
-                            game.enemy.active = false;
-                            game.score += 500;
-                            game.enemiesDefeated++;
-                            
-                            increaseHealth();
-                            
-                            game.stars++;
-                            starCountElement.textContent="";
-                            var yıldız ="★";
-                            for (let i = game.stars-1; i >= 0; i--) {
-                                starCountElement.textContent += yıldız;
-                            }
-                           //arCountElement.textContent = starCountElement.textContent;
-                            showAchievementStar();
-                            
-                            scoreElement.textContent = game.score;
-                            
-                            setTimeout(() => {
-                                createNewEnemy();
-                            }, 1500);
-                        }
-                        
-                        continue;
-                    }
-                }
-            }
-            
-            for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
-                game.enemyBullets[i].y += game.enemyBullets[i].speed;
-                
-                if (game.enemyBullets[i].y > canvas.height) {
-                    game.enemyBullets.splice(i, 1);
-                    continue;
-                }
-                
-                const bulletRect = {
-                    x: game.enemyBullets[i].x - game.enemyBullets[i].radius,
-                    y: game.enemyBullets[i].y - game.enemyBullets[i].radius,
-                    width: game.enemyBullets[i].radius * 2,
-                    height: game.enemyBullets[i].radius * 2
-                };
-                
-                const playerRect = game.player;
-                
-                if (checkCollision(bulletRect, playerRect)) {
-                    game.health -= game.enemyBullets[i].damage;
-                    updateHealthBar();
-                    
-                    createHitEffect(bulletRect.x + bulletRect.width/2, bulletRect.y + bulletRect.height/2);
-                    
-                    game.enemyBullets.splice(i, 1);
-                    
-                    if (game.health <= 0) {
-                        gameOver();
-                    }
-                    
-                    continue;
-                }
-            }
-            
-            if (game.enemiesDefeated >= game.totalEnemies && !game.enemy.active) {
-                setTimeout(() => {
-                    gameOver(true);
-                }, 2000);
-            }
-        }
-        
-        // Vurulma efekti
-        function createHitEffect(x, y) {
-            ctx.fillStyle = 'rgba(255, 50, 50, 0.7)';
-            ctx.beginPath();
-            ctx.arc(x, y, 15, 0, Math.PI * 2);
-            ctx.fill();
-            
-            ctx.fillStyle = 'rgba(255, 255, 50, 0.5)';
-            ctx.beginPath();
-            ctx.arc(x, y, 10, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        
-        // Oyun çizimi
-        function drawGame() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-            gradient.addColorStop(0, 'rgba(10, 10, 40, 0.3)');
-            gradient.addColorStop(1, 'rgba(20, 20, 60, 0.3)');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            ctx.strokeStyle = 'rgba(0, 200, 255, 0.2)';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([10, 10]);
-            ctx.beginPath();
-            ctx.moveTo(0, canvas.height / 2);
-            ctx.lineTo(canvas.width, canvas.height / 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            
-            drawEnemy();
-            drawPlayer();
-            drawBullets();
-            
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-            ctx.font = 'bold 18px Arial';
-            ctx.textAlign = 'center';
-            //ctx.fillText(`Düşman ${game.enemy.id}/${game.totalEnemies}`, canvas.width/2, 30);
-            
-            const hitsNeeded = Math.ceil(game.enemy.health / 10);
-            //ctx.fillText(`${hitsNeeded} isabet gerekiyor`, canvas.width/2, 55);
-        }
-        
-        // Oyun döngüsü
-        function gameLoop() {
-            updateGame();
-            drawGame();
-            requestAnimationFrame(gameLoop);
-        }
-        
-        // Oyun bitirme
-        function gameOver(isWin = false) {
-            game.isRunning = false;
-            finalScoreElement.textContent = game.score;
-            finalStarsElement.textContent = game.stars;
-            
-            if (isWin) {
-                document.querySelector('.game-over h2').textContent = 'TEBRİKLER KAZANDINIZ!';
-                document.querySelector('.game-over h2').style.color = '#33cc33';
-            }
-            
-            gameOverScreen.style.display = 'flex';
-        }
-        
-        // Oyunu yeniden başlat
-        function restartGame() {
-            game.score = 0;
-            game.stars = 0;
-            game.health = 100;
-            game.isRunning = true;
-            game.player.x = canvas.width / 2 - 25;
-            game.player.y = canvas.height - (canvas.height / 4);
-            game.enemy.x = canvas.width / 2 - 25;
-            game.bullets = [];
-            game.enemyBullets = [];
-            game.enemiesDefeated = 0;
-            game.enemy.active = true;
-            game.enemy.health = game.enemy.maxHealth;
-            
-            scoreElement.textContent = '0';
-            starCountElement.textContent = '0';
-            updateHealthBar();
-            updateEnemyHealthBar();
-            
-            gameOverScreen.style.display = 'none';
-            document.querySelector('.game-over h2').textContent = 'OYUN BİTTİ';
-            document.querySelector('.game-over h2').style.color = '#ff3333';
-            
-            createNewEnemy();
-        }
-        
-        // Mobil kontrol olayları
-        leftBtn.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    leftPressed = true;
-
-    // Rastgele sola yazısı seç
-    const randomText = solaListesi[Math.floor(Math.random() * solaListesi.length)];
-    leftBtn.textContent = randomText;
-});
-        
-        leftBtn.addEventListener('touchend', (e) => {
-            e.preventDefault();
-            leftPressed = false;
-        });
-        
-        leftBtn.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            leftPressed = true;
-        });
-        
-        leftBtn.addEventListener('mouseup', (e) => {
-            e.preventDefault();
-            leftPressed = false;
-        });
-        
-        leftBtn.addEventListener('mouseleave', () => {
-            leftPressed = false;
-        });
-        
-        rightBtn.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    rightPressed = true;
-
-    const randomText = sagaListesi[Math.floor(Math.random() * sagaListesi.length)];
-    rightBtn.textContent = randomText;
-});
-        
-        rightBtn.addEventListener('touchend', (e) => {
-            e.preventDefault();
-            rightPressed = false;
-        });
-        
-        rightBtn.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            rightPressed = true;
-        });
-        
-        rightBtn.addEventListener('mouseup', (e) => {
-            e.preventDefault();
-            rightPressed = false;
-        });
-        
-        rightBtn.addEventListener('mouseleave', () => {
-            rightPressed = false;
-        });
-        
-        fireBtn.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-
-    const randomText = bombeListesi[Math.floor(Math.random() * bombeListesi.length)];
-    fireBtn.textContent = randomText;
-
-    playerShoot();
-});
-        
-        fireBtn.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            playerShoot();
-        });
-        
-        ///healthBtn.addEventListener('touchstart', (e) => {
-            ///e.preventDefault();
-           //// increaseHealth();
-        ////});
-        
-        //healthBtn.addEventListener('mousedown', (e) => {
-       //     e.preventDefault();
-      //      increaseHealth();
-     //   });
-        
-        // Klavye olayları
-        window.addEventListener('keydown', (e) => {
-            game.keys[e.key] = true;
-            
-            if (e.key === ' ' && game.isRunning) {
-                playerShoot();
-                e.preventDefault();
-            }
-        });
-        
-        window.addEventListener('keyup', (e) => {
-            game.keys[e.key] = false;
-        });
-        
-        // Yeniden başlatma butonu
-        restartBtn.addEventListener('click', restartGame);
-        
-        // Pencere boyutu değiştiğinde canvas'ı yeniden boyutlandır
-        window.addEventListener('resize', () => {
-            canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = canvas.parentElement.clientHeight;
-            
-            // Oyuncu konumunu güncelle
-            game.player.x = Math.min(game.player.x, canvas.width - game.player.width);
-            game.player.y = canvas.height - (canvas.height / 4);
-            
-            createNewEnemy();
-        });
-        
-        // Mobil dokunma olayları (ekranın herhangi bir yerine dokunulduğunda)
-        canvas.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            // Dokunulan yere göre hareket et (isteğe bağlı ek özellik)
-            const touchX = e.touches[0].clientX;
-            const canvasRect = canvas.getBoundingClientRect();
-            const relativeX = touchX - canvasRect.left;
-            
-            if (relativeX < canvas.width / 2) {
-                leftPressed = true;
-                rightPressed = false;
-            } else {
-                rightPressed = true;
-                leftPressed = false;
-            }
-        });
-        
-        canvas.addEventListener('touchend', (e) => {
-            e.preventDefault();
-            leftPressed = false;
-            rightPressed = false;
-        });
-        
-        // Oyunu başlat
-        updateHealthBar();
-        createNewEnemy();
-        gameLoop();
-    </script>
 </body>
 </html>
