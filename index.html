@@ -1,500 +1,574 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Mini Test</title>
-
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Quiz</title>
     <style>
+        /* ----- RESET & GENEL ----- */
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            margin: 0;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea, #764ba2);
+            background: linear-gradient(145deg, #f5f0ff 0%, #e0d9f5 100%);
             padding: 20px;
         }
 
         .container {
             width: 100%;
-            max-width: 550px;
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            max-width: 520px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.25),
+                        0 4px 18px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
         }
 
-        h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .description {
-            text-align: center;
-            color: #777;
-            margin-bottom: 30px;
-        }
-
-        .hidden {
+        /* ----- BÖLÜMLER (göster/gizle) ----- */
+        .section {
             display: none;
-        }
-
-        .question {
-            font-size: 22px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 25px;
-            text-align: center;
-        }
-
-        .options {
-            display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 24px;
+            animation: fadeSlide 0.35s ease forwards;
         }
 
-        button {
-            border: none;
-            padding: 15px;
-            border-radius: 12px;
+        .section.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ----- BAŞLIKLAR & METİNLER ----- */
+        h2 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #1e1a2b;
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
             font-size: 16px;
-            cursor: pointer;
-            transition: 0.2s;
+            color: #4a4560;
+            font-weight: 400;
+            margin-top: -6px;
+        }
+
+        /* ----- CİNSİYET BUTONLARI ----- */
+        .gender-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 8px 0 4px;
         }
 
         .gender-btn {
-            background: #667eea;
-            color: white;
+            padding: 18px 0;
+            border: none;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 600;
+            background: white;
+            color: #1e1a2b;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
         }
 
-        .gender-btn:hover {
-            background: #5568d8;
-            transform: translateY(-2px);
+        .gender-btn:first-child {
+            background: #fce9f0;
+            color: #a13d63;
+        }
+        .gender-btn:first-child:hover {
+            background: #fcd5e3;
+            transform: scale(1.02);
+            border-color: #a13d63;
+        }
+
+        .gender-btn:last-child {
+            background: #e3edfb;
+            color: #1e4a7a;
+        }
+        .gender-btn:last-child:hover {
+            background: #d0e2fa;
+            transform: scale(1.02);
+            border-color: #1e4a7a;
+        }
+
+        /* ----- SORU & CEVAPLAR ----- */
+        .question-text {
+            font-size: 20px;
+            font-weight: 500;
+            color: #1e1a2b;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 18px 20px;
+            border-radius: 32px;
+            line-height: 1.4;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
         }
 
         .answer-btn {
-            background: #f1f3f5;
-            color: #333;
-            border: 2px solid #e1e4e8;
+            padding: 16px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 60px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            font-size: 17px;
+            font-weight: 500;
+            color: #1e1a2b;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            line-height: 1.3;
         }
 
         .answer-btn:hover {
-            background: #e4e7eb;
-            transform: translateY(-2px);
+            background: white;
+            border-color: #8b7ab0;
+            transform: scale(1.01);
+            box-shadow: 0 8px 20px rgba(90, 70, 140, 0.12);
         }
 
-        .progress {
+        .answer-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ----- SONUÇ EKRANI ----- */
+        .result-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px 32px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            padding: 28px 20px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .stat-item {
             text-align: center;
-            color: #777;
-            margin-bottom: 15px;
         }
 
-        .score {
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #4a4560;
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .stat-correct .stat-number { color: #0f7b3a; }
+        .stat-wrong .stat-number { color: #b13e3e; }
+        .stat-total .stat-number { color: #2c3a5e; }
+
+        .result-message {
             text-align: center;
-            font-size: 26px;
-            font-weight: bold;
-            color: #333;
-            margin: 25px 0;
+            font-size: 18px;
+            font-weight: 500;
+            color: #1e1a2b;
         }
 
-        .contact-box {
-            margin-top: 25px;
-            padding: 20px;
-            border-radius: 15px;
-            background: #f5f7ff;
-            text-align: center;
+        /* ----- İLETİŞİM ALANI (cinsiyete göre gizlenir) ----- */
+        .contact-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
         }
 
-        .contact-box p {
-            margin: 8px 0;
-            color: #555;
-        }
-
-        .phone {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 12px 20px;
-            background: #667eea;
+        .contact-btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 60px;
+            background: #1e1a2b;
             color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 18px rgba(30, 26, 43, 0.20);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contact-btn:hover {
+            background: #2f2a44;
+            transform: scale(1.02);
+            box-shadow: 0 10px 28px rgba(30, 26, 43, 0.30);
+        }
+        .contact-btn:active {
+            transform: scale(0.96);
+        }
+
+        .phone-wrapper {
+            margin-top: 6px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            padding: 16px 24px;
+            border-radius: 60px;
+            border: 1px solid rgba(255,255,255,0.5);
+            display: none; /* başlangıçta gizli */
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .phone-wrapper.visible {
+            display: flex;
+        }
+
+        .phone-label {
+            font-size: 16px;
+            color: #1e1a2b;
+            font-weight: 500;
+        }
+
+        .phone-link {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1e4a7a;
             text-decoration: none;
+            padding: 4px 8px;
+            border-radius: 30px;
+            background: rgba(255,255,255,0.3);
+            transition: background 0.2s;
+        }
+
+        .phone-link:hover {
+            background: rgba(255,255,255,0.7);
+            text-decoration: underline;
+        }
+
+        /* ----- MİSC ----- */
+        .divider {
+            width: 60px;
+            height: 3px;
+            background: #cbc3dd;
             border-radius: 10px;
-            font-weight: bold;
+            margin: 0 auto 8px;
         }
 
-        .restart {
-            width: 100%;
-            margin-top: 20px;
-            background: #333;
-            color: white;
-        }
-
-        .restart:hover {
-            background: #111;
-        }
-
-        .result-icon {
+        .small-note {
+            font-size: 14px;
+            color: #5b5470;
             text-align: center;
-            font-size: 55px;
+            margin-top: 6px;
+        }
+
+        /* ----- RESPONSIVE ----- */
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px 16px;
+                border-radius: 32px;
+            }
+            h2 { font-size: 22px; }
+            .question-text { font-size: 17px; padding: 14px 16px; }
+            .answer-btn { font-size: 15px; padding: 14px 16px; }
+            .gender-btn { font-size: 16px; padding: 14px 0; }
+            .stat-number { font-size: 28px; }
+            .contact-btn { font-size: 16px; padding: 14px 24px; }
+            .phone-link { font-size: 18px; }
         }
     </style>
 </head>
-
 <body>
 
 <div class="container">
 
-    <!-- BAŞLANGIÇ -->
-    <div id="startScreen">
-
-        <h1>Mini Test</h1>
-
-        <p class="description">
-            Birkaç kısa soruya cevap vererek testi tamamlayın.
-        </p>
-
-        <div class="question">
-            Başlamadan önce bir seçim yapın
+    <!-- ===== CİNSİYET BÖLÜMÜ ===== -->
+    <div id="gender-section" class="section active">
+        <h2>💫 Hoş geldin!</h2>
+        <p class="subtitle">Önce bir bilgi verir misin?</p>
+        <div class="gender-grid">
+            <button class="gender-btn" data-gender="kadin">🌸 Kadın</button>
+            <button class="gender-btn" data-gender="erkek">🧑 Erkek</button>
         </div>
-
-        <div class="options">
-            <button class="gender-btn" onclick="selectGender('kadın')">
-                Kadın
-            </button>
-
-            <button class="gender-btn" onclick="selectGender('erkek')">
-                Erkek
-            </button>
-        </div>
-
+        <p class="small-note" style="margin-top:8px;">Seçimini tarayıcı hafızasına kaydediyorum.</p>
     </div>
 
-
-    <!-- SORULAR -->
-    <div id="quizScreen" class="hidden">
-
-        <div id="progress" class="progress"></div>
-
-        <div id="question" class="question"></div>
-
-        <div id="options" class="options"></div>
-
+    <!-- ===== QUIZ BÖLÜMÜ ===== -->
+    <div id="quiz-section" class="section">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>🧠 Mini Quiz</h2>
+            <span id="question-counter" style="font-weight:500; color:#4a4560; background:rgba(255,255,255,0.5); padding:6px 16px; border-radius:40px; font-size:15px;">1/10</span>
+        </div>
+        <div id="question-text" class="question-text">Soru burada görünecek.</div>
+        <div id="answers-container" class="answers"></div>
     </div>
 
-
-    <!-- SONUÇ -->
-    <div id="resultScreen" class="hidden">
-
-        <div class="result-icon">
-            🎉
+    <!-- ===== SONUÇ BÖLÜMÜ ===== -->
+    <div id="result-section" class="section">
+        <h2>🏆 Test tamamlandı!</h2>
+        <div class="result-stats">
+            <div class="stat-item stat-correct">
+                <div class="stat-number" id="correct-count">0</div>
+                <div class="stat-label">✅ Doğru</div>
+            </div>
+            <div class="stat-item stat-wrong">
+                <div class="stat-number" id="wrong-count">0</div>
+                <div class="stat-label">❌ Yanlış</div>
+            </div>
+            <div class="stat-item stat-total">
+                <div class="stat-number" id="total-count">0</div>
+                <div class="stat-label">📋 Toplam</div>
+            </div>
         </div>
+        <div class="result-message" id="result-message"></div>
 
-        <h1>Test Tamamlandı</h1>
-
-        <div id="score" class="score"></div>
-
-        <div id="contactArea"></div>
-
-        <button class="restart" onclick="restartTest()">
-            Tekrar Başla
-        </button>
-
+        <!-- İletişim alanı (cinsiyet kadın ise gösterilir) -->
+        <div class="contact-area" id="contact-area">
+            <p class="small-note" style="margin:0;">Sohbet etmek isterseniz iletişim bilgilerimi görebilirsiniz.</p>
+            <button class="contact-btn" id="show-phone-btn">💬 Sohbet Etmek İstiyorum</button>
+            <div class="phone-wrapper" id="phone-wrapper">
+                <span class="phone-label">📞</span>
+                <a href="tel:+905443145639" class="phone-link">0544 314 56 39</a>
+            </div>
+        </div>
     </div>
 
 </div>
 
-
 <script>
+    (function() {
+        // ---------- SORULAR ----------
+        const questions = [
+            {
+                question: 'Hangi gezegen "kırmızı gezegen" olarak bilinir?',
+                answers: ['Venüs', 'Mars', 'Jüpiter', 'Satürn'],
+                correct: 1
+            },
+            {
+                question: 'Türkiye\'nin başkenti neresidir?',
+                answers: ['İstanbul', 'Ankara', 'İzmir', 'Bursa'],
+                correct: 1
+            },
+            {
+                question: 'En büyük okyanus hangisidir?',
+                answers: ['Atlas Okyanusu', 'Hint Okyanusu', 'Pasifik Okyanusu', 'Arktik Okyanusu'],
+                correct: 2
+            },
+            {
+                question: 'Havada uçabilen tek memeli hayvan hangisidir?',
+                answers: ['Kanatlı karınca', 'Yarasa', 'Uçan sincap', 'Kartal'],
+                correct: 1
+            },
+            {
+                question: '2 + 2 × 2 işleminin sonucu kaçtır?',
+                answers: ['6', '8', '4', '2'],
+                correct: 0
+            },
+            {
+                question: 'Hangi müzik aleti yaylı çalgıdır?',
+                answers: ['Gitar', 'Bateri', 'Flüt', 'Trompet'],
+                correct: 0
+            },
+            {
+                question: 'Dünyanın en kalabalık ülkesi hangisidir?',
+                answers: ['Çin', 'Hindistan', 'ABD', 'Endonezya'],
+                correct: 1
+            },
+            {
+                question: 'Oksijenli kan hangi renktedir?',
+                answers: ['Kırmızı', 'Mavi', 'Yeşil', 'Sarı'],
+                correct: 0
+            },
+            {
+                question: 'Güneş\'e en yakın gezegen hangisidir?',
+                answers: ['Venüs', 'Merkür', 'Dünya', 'Mars'],
+                correct: 1
+            },
+            {
+                question: 'İnsan vücudundaki en büyük organ hangisidir?',
+                answers: ['Karaciğer', 'Deri', 'Beyin', 'Kalp'],
+                correct: 1
+            }
+        ];
 
-    // --------------------------------
-    // SORULAR
-    // --------------------------------
+        // ---------- DOM REFS ----------
+        const genderSection = document.getElementById('gender-section');
+        const quizSection = document.getElementById('quiz-section');
+        const resultSection = document.getElementById('result-section');
+        const questionText = document.getElementById('question-text');
+        const answersContainer = document.getElementById('answers-container');
+        const questionCounter = document.getElementById('question-counter');
+        const correctCountEl = document.getElementById('correct-count');
+        const wrongCountEl = document.getElementById('wrong-count');
+        const totalCountEl = document.getElementById('total-count');
+        const resultMessage = document.getElementById('result-message');
+        const showPhoneBtn = document.getElementById('show-phone-btn');
+        const phoneWrapper = document.getElementById('phone-wrapper');
+        const contactArea = document.getElementById('contact-area');
 
-    const questions = [
+        // ---------- STATE ----------
+        let currentIndex = 0;
+        let correct = 0;
+        let wrong = 0;
+        let quizActive = false;
 
-        {
-            question: "Türkiye'nin başkenti neresidir?",
-            options: ["İstanbul", "Ankara", "İzmir", "Bursa"],
-            answer: "Ankara"
-        },
-
-        {
-            question: "Bir haftada kaç gün vardır?",
-            options: ["5", "6", "7", "8"],
-            answer: "7"
-        },
-
-        {
-            question: "Dünya'nın uydusu hangisidir?",
-            options: ["Mars", "Ay", "Güneş", "Venüs"],
-            answer: "Ay"
-        },
-
-        {
-            question: "2 + 8 kaç eder?",
-            options: ["8", "9", "10", "12"],
-            answer: "10"
-        },
-
-        {
-            question: "Hangi hayvan havlar?",
-            options: ["Kedi", "Köpek", "Balık", "At"],
-            answer: "Köpek"
-        },
-
-        {
-            question: "İstanbul hangi iki kıtayı birbirine bağlar?",
-            options: ["Asya - Avrupa", "Afrika - Avrupa", "Asya - Afrika", "Amerika - Avrupa"],
-            answer: "Asya - Avrupa"
-        },
-
-        {
-            question: "Su kaç derecede donar?",
-            options: ["0°C", "10°C", "50°C", "100°C"],
-            answer: "0°C"
-        },
-
-        {
-            question: "Dünyanın en büyük okyanusu hangisidir?",
-            options: ["Atlas", "Hint", "Pasifik", "Arktik"],
-            answer: "Pasifik"
+        // ---------- UTILITY: bölüm göster ----------
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
         }
 
-    ];
+        // ---------- QUIZ BAŞLAT ----------
+        function startQuiz() {
+            currentIndex = 0;
+            correct = 0;
+            wrong = 0;
+            quizActive = true;
+            showSection('quiz-section');
+            renderQuestion();
+        }
 
+        // ---------- SORU RENDER ----------
+        function renderQuestion() {
+            if (!quizActive) return;
+            const q = questions[currentIndex];
+            if (!q) {
+                showResult();
+                return;
+            }
 
-    // --------------------------------
-    // DEĞİŞKENLER
-    // --------------------------------
+            questionText.textContent = q.question;
+            questionCounter.textContent = `${currentIndex + 1}/${questions.length}`;
 
-    let currentQuestion = 0;
-    let correct = 0;
-    let wrong = 0;
+            // Cevap butonlarını oluştur
+            answersContainer.innerHTML = '';
+            q.answers.forEach((answer, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.dataset.index = idx;
+                btn.addEventListener('click', answerHandler);
+                answersContainer.appendChild(btn);
+            });
+        }
 
-    let gender = localStorage.getItem("userGender");
+        // ---------- CEVAP HANDLER ----------
+        function answerHandler(e) {
+            if (!quizActive) return;
+            const btn = e.currentTarget;
+            const selected = parseInt(btn.dataset.index, 10);
+            const q = questions[currentIndex];
+            if (selected === q.correct) {
+                correct++;
+            } else {
+                wrong++;
+            }
 
+            // Sonraki soruya geç
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
 
-    // --------------------------------
-    // SAYFA AÇILDIĞINDA
-    // --------------------------------
+        // ---------- SONUÇ ----------
+        function showResult() {
+            quizActive = false;
+            showSection('result-section');
 
-    window.onload = function () {
+            const total = questions.length;
+            correctCountEl.textContent = correct;
+            wrongCountEl.textContent = wrong;
+            totalCountEl.textContent = total;
 
-        // Daha önce seçim yapılmışsa
-        // tekrar sormuyoruz.
+            let msg = '';
+            const ratio = correct / total;
+            if (ratio === 1) msg = '🌟 Mükemmel! Hiç yanlışın yok!';
+            else if (ratio >= 0.8) msg = '👏 Harika! Çok başarılısın.';
+            else if (ratio >= 0.6) msg = '💪 İyi! Biraz daha çalışabilirsin.';
+            else if (ratio >= 0.4) msg = '📖 Fena değil, ama tekrar etsen iyi olur.';
+            else msg = '😅 Biraz daha gözden geçir, yapabilirsin!';
+            resultMessage.textContent = msg;
 
-        if (gender) {
+            // Telefon bilgisini gizle (her durumda)
+            phoneWrapper.classList.remove('visible');
+
+            // 🔥 Cinsiyete göre iletişim alanını göster/gizle
+            const gender = localStorage.getItem('gender');
+            if (gender === 'erkek') {
+                contactArea.style.display = 'none';
+            } else {
+                contactArea.style.display = 'flex';
+            }
+        }
+
+        // ---------- CİNSİYET SEÇİMİ ----------
+        function handleGenderChoice(gender) {
+            localStorage.setItem('gender', gender);
             startQuiz();
         }
 
-    };
-
-
-    // --------------------------------
-    // CİNSİYET SEÇİMİ
-    // --------------------------------
-
-    function selectGender(selectedGender) {
-
-        gender = selectedGender;
-
-        // Hafızaya kaydet
-        localStorage.setItem("userGender", selectedGender);
-
-        startQuiz();
-    }
-
-
-    // --------------------------------
-    // TESTİ BAŞLAT
-    // --------------------------------
-
-    function startQuiz() {
-
-        currentQuestion = 0;
-        correct = 0;
-        wrong = 0;
-
-        document.getElementById("startScreen")
-            .classList.add("hidden");
-
-        document.getElementById("resultScreen")
-            .classList.add("hidden");
-
-        document.getElementById("quizScreen")
-            .classList.remove("hidden");
-
-        showQuestion();
-    }
-
-
-    // --------------------------------
-    // SORUYU GÖSTER
-    // --------------------------------
-
-    function showQuestion() {
-
-        const questionData = questions[currentQuestion];
-
-        document.getElementById("progress").innerText =
-            `Soru ${currentQuestion + 1} / ${questions.length}`;
-
-        document.getElementById("question").innerText =
-            questionData.question;
-
-        const optionsDiv =
-            document.getElementById("options");
-
-        optionsDiv.innerHTML = "";
-
-        questionData.options.forEach(option => {
-
-            const button = document.createElement("button");
-
-            button.className = "answer-btn";
-
-            button.innerText = option;
-
-            button.onclick = function () {
-                answerQuestion(option);
-            };
-
-            optionsDiv.appendChild(button);
-
+        // ---------- İLETİŞİM BUTONU ----------
+        showPhoneBtn.addEventListener('click', function() {
+            phoneWrapper.classList.toggle('visible');
+            if (phoneWrapper.classList.contains('visible')) {
+                showPhoneBtn.textContent = '📴 Bilgileri Gizle';
+            } else {
+                showPhoneBtn.textContent = '💬 Sohbet Etmek İstiyorum';
+            }
         });
 
-    }
+        // ---------- SAYFA YÜKLENİNCE ----------
+        window.addEventListener('DOMContentLoaded', function() {
+            const savedGender = localStorage.getItem('gender');
 
+            if (savedGender) {
+                // Kayıtlı cinsiyet var, direkt quiz'e geç
+                startQuiz();
+            } else {
+                // Cinsiyet sor
+                showSection('gender-section');
+                document.querySelectorAll('.gender-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const gender = this.dataset.gender;
+                        handleGenderChoice(gender);
+                    });
+                });
+            }
+        });
 
-    // --------------------------------
-    // CEVAP
-    // --------------------------------
-
-    function answerQuestion(selectedAnswer) {
-
-        const questionData = questions[currentQuestion];
-
-        if (selectedAnswer === questionData.answer) {
-
-            correct++;
-
-        } else {
-
-            wrong++;
-
-        }
-
-        currentQuestion++;
-
-        if (currentQuestion < questions.length) {
-
-            showQuestion();
-
-        } else {
-
-            showResult();
-
-        }
-
-    }
-
-
-    // --------------------------------
-    // SONUÇ
-    // --------------------------------
-
-    function showResult() {
-
-        document.getElementById("quizScreen")
-            .classList.add("hidden");
-
-        document.getElementById("resultScreen")
-            .classList.remove("hidden");
-
-        document.getElementById("score").innerHTML = `
-            ✅ Doğru: ${correct}<br>
-            ❌ Yanlış: ${wrong}
-        `;
-
-        const contactArea =
-            document.getElementById("contactArea");
-
-        /*
-            Kullanıcıya açık tercih:
-
-            Burada telefon numarası doğrudan
-            gösterilmiyor.
-
-            Kullanıcı isterse iletişim bilgisini
-            görmek için butona basıyor.
-        */
-
-        contactArea.innerHTML = `
-            <div class="contact-box">
-
-                <p>
-                    Sohbet etmek isterseniz iletişim
-                    bilgilerimi görmek için:
-                </p>
-
-                <button
-                    class="gender-btn"
-                    onclick="showPhone()">
-                    Sohbet etmek istiyorum
-                </button>
-
-            </div>
-        `;
-
-    }
-
-
-    // --------------------------------
-    // TELEFON NUMARASI
-    // --------------------------------
-
-    function showPhone() {
-
-        const contactArea =
-            document.getElementById("contactArea");
-
-        contactArea.innerHTML = `
-            <div class="contact-box">
-
-                <p>
-                    Sohbet etmek isterseniz:
-                </p>
-
-                <a
-                    class="phone"
-                    href="tel:+905443145639">
-                    📞 +90 544 314 56 39
-                </a>
-
-            </div>
-        `;
-
-    }
-
-
-    // --------------------------------
-    // TEKRAR BAŞLAT
-    // --------------------------------
-
-    function restartTest() {
-
-        startQuiz();
-
-    }
-
+    })();
 </script>
-
 </body>
 </html>
